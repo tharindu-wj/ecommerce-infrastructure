@@ -1,0 +1,21 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "c8e113310b9767aaaec1e80b02462c6a99891ec6fafa8921a137b4020e41e33c": {
+      "displayName": "LocalStackDependenciesStack Template",
+      "source": {
+        "path": "LocalStackDependenciesStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "000000000000-us-east-1-0f15b36a": {
+          "bucketName": "cdk-hnb659fds-assets-000000000000-us-east-1",
+          "objectKey": "c8e113310b9767aaaec1e80b02462c6a99891ec6fafa8921a137b4020e41e33c.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::000000000000:role/cdk-hnb659fds-file-publishing-role-000000000000-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

@@ -1,0 +1,138 @@
+{
+ "Resources": {
+  "AssetsBucket5CB76180": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketName": "ecom-assets-local"
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "LocalStackDependenciesStack/AssetsBucket/Resource"
+   }
+  },
+  "EventsDlqACDA5DFF": {
+   "Type": "AWS::SQS::Queue",
+   "Properties": {
+    "QueueName": "ecom-events-dlq-local"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "LocalStackDependenciesStack/EventsDlq/Resource"
+   }
+  },
+  "EventsQueueB96EB0D2": {
+   "Type": "AWS::SQS::Queue",
+   "Properties": {
+    "QueueName": "ecom-events-queue-local",
+    "RedrivePolicy": {
+     "deadLetterTargetArn": {
+      "Fn::GetAtt": [
+       "EventsDlqACDA5DFF",
+       "Arn"
+      ]
+     },
+     "maxReceiveCount": 3
+    },
+    "VisibilityTimeout": 30
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "LocalStackDependenciesStack/EventsQueue/Resource"
+   }
+  },
+  "StripeSecret80A38A68": {
+   "Type": "AWS::SecretsManager::Secret",
+   "Properties": {
+    "Description": "Stripe API keys for local dev",
+    "Name": "stripe-secret-local",
+    "SecretString": "{\"STRIPE_SECRET_KEY\":\"sk_test_placeholder\"}"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "LocalStackDependenciesStack/StripeSecret/Resource"
+   }
+  },
+  "AuthSecretC13F30CE": {
+   "Type": "AWS::SecretsManager::Secret",
+   "Properties": {
+    "Description": "Auth secrets for local dev",
+    "GenerateSecretString": {},
+    "Name": "auth-secret-local"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "LocalStackDependenciesStack/AuthSecret/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/yXKUQ7CIBAE0LP0n65KGw+gBzDaAxikq6FYquyu/SDc3VC+5s1kNOjuCPvGrNTa0bdv94A0sLFemZXuiTpIJ7EeWZ2foSor+hKkq6BgWTdkRWgjMs0mmBdGSMPWy6Eq5+KL8Ec4q7CMCBPtfrqHHg7NRM61UQK7GeFW8w8biUOPnQAAAA=="
+   },
+   "Metadata": {
+    "aws:cdk:path": "LocalStackDependenciesStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "BucketName": {
+   "Value": {
+    "Ref": "AssetsBucket5CB76180"
+   }
+  },
+  "QueueUrl": {
+   "Value": {
+    "Ref": "EventsQueueB96EB0D2"
+   }
+  },
+  "StripeSecretArn": {
+   "Value": {
+    "Ref": "StripeSecret80A38A68"
+   }
+  },
+  "AuthSecretArn": {
+   "Value": {
+    "Ref": "AuthSecretC13F30CE"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
