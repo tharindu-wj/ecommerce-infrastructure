@@ -148,11 +148,7 @@ export const productsApi = {
   },
 
   async getBySlug(slug: string): Promise<Product> {
-    const products = await apiRequest<Product[]>(`/products?slug=${slug}`);
-    if (products.length === 0) {
-      throw new ApiError(404, 'Product not found');
-    }
-    return products[0];
+    return apiRequest<Product>(`/products/slug/${slug}`);
   },
 
   async getById(id: string): Promise<Product> {
@@ -167,11 +163,7 @@ export const categoriesApi = {
   },
 
   async getBySlug(slug: string): Promise<Category> {
-    const categories = await apiRequest<Category[]>(`/categories?slug=${slug}`);
-    if (categories.length === 0) {
-      throw new ApiError(404, 'Category not found');
-    }
-    return categories[0];
+    return apiRequest<Category>(`/categories/slug/${slug}`);
   },
 };
 

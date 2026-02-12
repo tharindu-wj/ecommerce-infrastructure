@@ -2,26 +2,38 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import styles from './Header.module.css';
 import { useCart } from '../../../context/CartContext';
 import { useAuth } from '../../../context/AuthContext';
+
+const NAV_LINKS = [
+  { href: '/women', label: 'WOMEN' },
+  { href: '/men', label: 'MEN' },
+  { href: '/kids', label: 'KIDS' },
+  { href: '/brands', label: 'BRANDS' },
+];
 
 export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const { itemCount } = useCart();
   const { isAuthenticated, logout } = useAuth();
+  const pathname = usePathname();
 
   return (
     <header className={styles.header}>
       <div className={styles.container}>
         {/* Navigation */}
         <nav className={styles.nav}>
-          <Link href="/women" className={styles.navLink}>
-            <span className={styles.navLinkActive}>WOMEN</span>
-          </Link>
-          <Link href="/men" className={styles.navLink}>MEN</Link>
-          <Link href="/kids" className={styles.navLink}>KIDS</Link>
-          <Link href="/brands" className={styles.navLink}>BRANDS</Link>
+          {NAV_LINKS.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className={`${styles.navLink} ${pathname === href ? styles.navLinkActive : ''}`}
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
 
         {/* Logo */}
