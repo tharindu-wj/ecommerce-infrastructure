@@ -1,126 +1,151 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
-import { cartApi, Cart, CartItem, authApi } from '../lib/api';
+import { productsApi, Product } from '../lib/api';
+
+/* ──────────────────────────────────────────
+   Types
+   ────────────────────────────────────────── */
+
+export interface LocalCartItem {
+  productId: string;
+  quantity: number;
+  price: number;
+  /** Enriched product data (loaded async) */
+  product?: Product;
+}
 
 interface CartContextType {
-  cart: Cart | null;
+  items: LocalCartItem[];
   loading: boolean;
-  error: string | null;
   itemCount: number;
   subtotal: number;
-  addItem: (productId: string, quantity: number, price: number) => Promise<void>;
-  updateItem: (productId: string, quantity: number) => Promise<void>;
-  removeItem: (productId: string) => Promise<void>;
-  clearCart: () => Promise<void>;
-  refreshCart: () => Promise<void>;
+  addItem: (productId: string, quantity: number, price: number) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
+  removeItem: (productId: string) => void;
+  clearCart: () => void;
 }
+
+const STORAGE_KEY = 'heavenly_cart';
+
+/* ──────────────────────────────────────────
+   Helpers
+   ────────────────────────────────────────── */
+
+function readCartFromStorage(): LocalCartItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeCartToStorage(items: LocalCartItem[]) {
+  if (typeof window === 'undefined') return;
+  // Strip product data before persisting (it's re-fetched on load)
+  const slim = items.map(({ productId, quantity, price }) => ({ productId, quantity, price }));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+}
+
+/* ──────────────────────────────────────────
+   Context
+   ────────────────────────────────────────── */
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<Cart | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [items, setItems] = useState<LocalCartItem[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const refreshCart = useCallback(async () => {
-    if (!authApi.isAuthenticated()) {
-      setCart(null);
-      return;
-    }
-    
+  // Load cart from localStorage + enrich with product data
+  const hydrateCart = useCallback(async () => {
     setLoading(true);
-    setError(null);
-    try {
-      const cartData = await cartApi.get();
-      setCart(cartData);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load cart');
-    } finally {
-      setLoading(false);
-    }
+    const stored = readCartFromStorage();
+
+    // Fetch product details for each item
+    const enriched = await Promise.all(
+      stored.map(async (item) => {
+        try {
+          const product = await productsApi.getById(item.productId);
+          return { ...item, product };
+        } catch {
+          // Product may have been deleted — keep the item but without product details
+          return item;
+        }
+      })
+    );
+
+    setItems(enriched);
+    setLoading(false);
   }, []);
 
   useEffect(() => {
-    refreshCart();
-  }, [refreshCart]);
+    hydrateCart();
+  }, [hydrateCart]);
 
-  const addItem = async (productId: string, quantity: number, price: number) => {
-    if (!authApi.isAuthenticated()) {
-      throw new Error('Please login to add items to cart');
+  // Persist whenever items change (after initial hydration)
+  useEffect(() => {
+    if (!loading) {
+      writeCartToStorage(items);
     }
-    
-    setLoading(true);
-    setError(null);
-    try {
-      const updatedCart = await cartApi.addItem(productId, quantity, price);
-      setCart(updatedCart);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add item');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [items, loading]);
 
-  const updateItem = async (productId: string, quantity: number) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const updatedCart = await cartApi.updateItem(productId, quantity);
-      setCart(updatedCart);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update item');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
+  const addItem = useCallback(
+    async (productId: string, quantity: number, price: number) => {
+      let product: Product | undefined;
+      try {
+        product = await productsApi.getById(productId);
+      } catch { /* ignore */ }
 
-  const removeItem = async (productId: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const updatedCart = await cartApi.removeItem(productId);
-      setCart(updatedCart);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to remove item');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  };
+      setItems((prev) => {
+        const existing = prev.find((i) => i.productId === productId);
+        if (existing) {
+          return prev.map((i) =>
+            i.productId === productId
+              ? { ...i, quantity: i.quantity + quantity, product: product || i.product }
+              : i
+          );
+        }
+        return [...prev, { productId, quantity, price, product }];
+      });
+    },
+    []
+  );
 
-  const clearCart = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      await cartApi.clear();
-      setCart(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to clear cart');
-      throw err;
-    } finally {
-      setLoading(false);
+  const updateQuantity = useCallback((productId: string, quantity: number) => {
+    if (quantity <= 0) {
+      setItems((prev) => prev.filter((i) => i.productId !== productId));
+    } else {
+      setItems((prev) =>
+        prev.map((i) => (i.productId === productId ? { ...i, quantity } : i))
+      );
     }
-  };
+  }, []);
 
-  const itemCount = cart?.items.reduce((sum, item) => sum + item.quantity, 0) || 0;
-  const subtotal = cart?.items.reduce((sum, item) => sum + item.price * item.quantity, 0) || 0;
+  const removeItem = useCallback((productId: string) => {
+    setItems((prev) => prev.filter((i) => i.productId !== productId));
+  }, []);
+
+  const clearCart = useCallback(() => {
+    setItems([]);
+  }, []);
+
+  const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
     <CartContext.Provider
       value={{
-        cart,
+        items,
         loading,
-        error,
         itemCount,
         subtotal,
         addItem,
-        updateItem,
+        updateQuantity,
         removeItem,
         clearCart,
-        refreshCart,
       }}
     >
       {children}

@@ -55,15 +55,10 @@ export default function ProductDetailPage() {
   const handleAddToCart = async () => {
     if (!product || !selectedSize) return;
     setAdding(true);
-    try {
-      await addItem(product._id, quantity, product.price);
-      setAdded(true);
-      setTimeout(() => setAdded(false), 2500);
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to add to cart');
-    } finally {
-      setAdding(false);
-    }
+    await addItem(product._id, quantity, product.price);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 2500);
+    setAdding(false);
   };
 
   const incrementQty = () => setQuantity((q) => Math.min(q + 1, product?.stock || 10));
