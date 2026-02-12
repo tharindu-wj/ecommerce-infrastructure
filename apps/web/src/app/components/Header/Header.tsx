@@ -3,9 +3,13 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import styles from './Header.module.css';
+import { useCart } from '../../../context/CartContext';
+import { useAuth } from '../../../context/AuthContext';
 
 export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
+  const { itemCount } = useCart();
+  const { isAuthenticated, logout } = useAuth();
 
   return (
     <header className={styles.header}>
@@ -34,15 +38,21 @@ export default function Header() {
           >
             <SearchIcon />
           </button>
-          <Link href="/account" className={styles.iconBtn} aria-label="Account">
-            <UserIcon />
-          </Link>
+          {isAuthenticated ? (
+            <button onClick={logout} className={styles.iconBtn} aria-label="Logout">
+              <UserIcon />
+            </button>
+          ) : (
+            <Link href="/login" className={styles.iconBtn} aria-label="Login">
+              <UserIcon />
+            </Link>
+          )}
           <Link href="/wishlist" className={styles.iconBtn} aria-label="Wishlist">
             <HeartIcon />
           </Link>
           <Link href="/cart" className={styles.iconBtn} aria-label="Cart">
             <CartIcon />
-            <span className={styles.cartBadge}>2</span>
+            {itemCount > 0 && <span className={styles.cartBadge}>{itemCount}</span>}
           </Link>
         </div>
       </div>

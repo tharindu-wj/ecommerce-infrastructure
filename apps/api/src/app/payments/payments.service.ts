@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
 import { OrdersService } from '../orders/orders.service';
@@ -6,6 +6,7 @@ import { OrderStatus } from '../orders/schemas/order.schema';
 
 @Injectable()
 export class PaymentsService {
+    private readonly logger = new Logger(PaymentsService.name);
     private stripe: Stripe;
 
     constructor(
@@ -14,7 +15,7 @@ export class PaymentsService {
     ) {
         const stripeSecretKey = this.configService.get<string>('STRIPE_SECRET_KEY');
         if (!stripeSecretKey) {
-            console.warn('STRIPE_SECRET_KEY not configured - payments disabled');
+            this.logger.warn('STRIPE_SECRET_KEY not configured - payments disabled');
         }
         this.stripe = new Stripe(stripeSecretKey || 'sk_test_placeholder');
     }

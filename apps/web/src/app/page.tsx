@@ -1,74 +1,9 @@
-import styles from './page.module.css';
-import ProductCard from './components/ProductCard';
+'use client';
 
-// Mock product data - will be replaced with API call
-const mockProducts = [
-  {
-    id: '1',
-    name: 'Floral-Print Silk Shirt',
-    brand: 'BALENCIAGA',
-    price: 1690.00,
-    image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600',
-    slug: 'floral-print-silk-shirt',
-  },
-  {
-    id: '2',
-    name: 'The Argo Lip-Print Shirt',
-    brand: 'KHAITE',
-    price: 640.00,
-    originalPrice: 890.00,
-    image: 'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=600',
-    slug: 'argo-lip-print-shirt',
-  },
-  {
-    id: '3',
-    name: 'La Chemise Galliga Blouse',
-    brand: 'JACQUEMUS',
-    price: 592.00,
-    image: 'https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?w=600',
-    slug: 'la-chemise-galliga-blouse',
-  },
-  {
-    id: '4',
-    name: 'Zip-Up Denim Corset',
-    brand: 'ALEXANDER MCQUEEN',
-    price: 1500.00,
-    image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600',
-    slug: 'zip-up-denim-corset',
-  },
-  {
-    id: '5',
-    name: 'Striped Organic Blouse',
-    brand: 'GANNI',
-    price: 205.00,
-    image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600',
-    slug: 'striped-organic-blouse',
-  },
-  {
-    id: '6',
-    name: 'Cropped Knitted Top',
-    brand: 'PRADA',
-    price: 1700.00,
-    image: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=600',
-    slug: 'cropped-knitted-top',
-  },
-  {
-    id: '7',
-    name: 'Pussy-Bow Collar Silk Blouse',
-    brand: 'DOLCE & GABBANA',
-    price: 1104.00,
-    image: 'https://images.unsplash.com/photo-1518622358385-8ea7d0794bf6?w=600',
-    slug: 'pussy-bow-collar-silk-blouse',
-  },
-  {
-    id: '8',
-    name: 'Logo-Waistband Cropped Top',
-    brand: 'PALM ANGELS',
-    price: 355.00,
-    image: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=600',
-    slug: 'logo-waistband-cropped-top',
-  },
-];
+import { useEffect, useState } from 'react';
+import { ProductCard } from './components';
+import { productsApi, Product } from '../lib/api';
+import styles from './page.module.css';
 
 const activeFilters = [
   { id: 'category', label: 'TOPS', removable: true },
@@ -77,6 +12,24 @@ const activeFilters = [
 ];
 
 export default function HomePage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadProducts() {
+      try {
+        const data = await productsApi.getAll();
+        setProducts(data);
+      } catch (err) {
+        setError('Failed to load products');
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadProducts();
+  }, []);
+
   return (
     <div className={styles.page}>
       {/* Breadcrumb */}
@@ -91,7 +44,7 @@ export default function HomePage() {
       {/* Page Header */}
       <div className={styles.pageHeader}>
         <h1 className={styles.title}>
-          WOMEN'S TOPS <span className={styles.count}>139</span>
+          WOMEN'S TOPS <span className={styles.count}>{products.length}</span>
         </h1>
       </div>
 
@@ -121,11 +74,29 @@ export default function HomePage() {
       </div>
 
       {/* Product Grid */}
-      <div className={styles.productGrid}>
-        {mockProducts.map((product) => (
-          <ProductCard key={product.id} {...product} />
-        ))}
-      </div>
+      {loading ? (
+        <div className={styles.loading}>Loading products...</div>
+      ) : error ? (
+        <div className={styles.error}>{error}</div>
+      ) : (
+        <div className={styles.productGrid}>
+          {products.length === 0 ? (
+             <p>No products found. (Run seed script to populate data)</p>
+          ) : (
+            products.map((product) => (
+              <ProductCard 
+                key={product._id} 
+                id={product._id}
+                name={product.name}
+                brand={product.brand || 'HEAVENLY'}
+                price={product.price}
+                image={product.images?.[0] || '/placeholder.jpg'}
+                slug={product.slug}
+              />
+            ))
+          )}
+        </div>
+      )}
     </div>
   );
 }

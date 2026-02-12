@@ -1,17 +1,27 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, InternalServerErrorException, ConflictException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Category, CategoryDocument } from './schemas/category.schema';
 
 @Injectable()
 export class CategoriesService {
+    private readonly logger = new Logger(CategoriesService.name);
+
     constructor(
         @InjectModel(Category.name) private categoryModel: Model<CategoryDocument>,
     ) { }
 
     async create(data: Partial<Category>): Promise<Category> {
-        const category = new this.categoryModel(data);
-        return category.save();
+        try {
+            const category = new this.categoryModel(data);
+            return await category.save();
+        } catch (error: any) {
+            this.logger.error(`Failed to create category: ${error?.message}`, error?.stack);
+            if (error?.code === 11000) {
+                throw new ConflictException('Category already exists');
+            }
+            throw new InternalServerErrorException(`Create failed: ${error?.message || error}`);
+        }
     }
 
     async findAll(): Promise<Category[]> {

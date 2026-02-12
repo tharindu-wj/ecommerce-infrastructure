@@ -69,6 +69,14 @@
       ],
       "executor": "nx:noop"
     },
+    "start": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "command": "node dist/apps/api/main.js",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "serve": {
       "continuous": true,
       "executor": "@nx/js:node",
@@ -78,12 +86,12 @@
       ],
       "options": {
         "buildTarget": "api:build",
-        "runBuildTargetDependencies": false
+        "runBuildTargetDependencies": false,
+        "watch": false
       },
       "configurations": {
         "development": {
-          "buildTarget": "api:build:development",
-          "inspect": false
+          "buildTarget": "api:build:development"
         },
         "production": {
           "buildTarget": "api:build:production"

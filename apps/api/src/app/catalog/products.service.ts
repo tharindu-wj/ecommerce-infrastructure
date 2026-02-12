@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, InternalServerErrorException, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Product, ProductDocument } from './schemas/product.schema';
@@ -12,13 +12,23 @@ export interface FindProductsQuery {
 
 @Injectable()
 export class ProductsService {
+    private readonly logger = new Logger(ProductsService.name);
+
     constructor(
         @InjectModel(Product.name) private productModel: Model<ProductDocument>,
     ) { }
 
     async create(data: Partial<Product>): Promise<Product> {
         const product = new this.productModel(data);
-        return product.save();
+        try {
+            return await product.save();
+        } catch (error: any) {
+            this.logger.error(`Failed to create product: ${error?.message}`, error?.stack);
+            if (error.code === 11000) {
+                throw new ConflictException('Product already exists');
+            }
+            throw new InternalServerErrorException(error.message);
+        }
     }
 
     async findAll(query: FindProductsQuery = {}): Promise<Product[]> {

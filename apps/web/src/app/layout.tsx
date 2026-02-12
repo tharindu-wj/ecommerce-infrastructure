@@ -1,5 +1,6 @@
 import './global.css';
 import Header from './components/Header';
+import { CartProvider, AuthProvider } from '../context';
 
 export const metadata = {
   title: 'HEAVENLY | Fashion Store',
@@ -22,8 +23,12 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <Header />
-        <main>{children}</main>
+        <AuthProvider>
+          <CartProvider>
+            <Header />
+            <main>{children}</main>
+          </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

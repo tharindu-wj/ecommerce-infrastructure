@@ -1,0 +1,457 @@
+.page {
+  min-height: 100vh;
+}
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--spacing-6) var(--container-padding);
+}
+
+/* Breadcrumb */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--text-xs);
+  color: var(--color-gray-500);
+  margin-bottom: var(--spacing-8);
+  flex-wrap: wrap;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-black);
+}
+
+.separator {
+  color: var(--color-gray-300);
+}
+
+/* Product Layout */
+.productLayout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: var(--spacing-12);
+}
+
+/* Gallery */
+.gallery {
+  display: flex;
+  gap: var(--spacing-4);
+}
+
+.thumbnails {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.thumbnail {
+  position: relative;
+  width: 80px;
+  height: 100px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  background: var(--color-gray-100);
+}
+
+.thumbnail img {
+  object-fit: cover;
+}
+
+.thumbnailActive {
+  border-color: var(--color-black);
+}
+
+.mainImage {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 3 / 4;
+  background: var(--color-gray-100);
+  overflow: hidden;
+}
+
+.mainImage img {
+  object-fit: cover;
+}
+
+/* Product Info */
+.productInfo {
+  padding-top: var(--spacing-4);
+}
+
+.productName {
+  font-size: var(--text-xl);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.02em;
+  margin-bottom: var(--spacing-4);
+}
+
+.priceSection {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-6);
+}
+
+.price {
+  font-size: var(--text-lg);
+  font-weight: var(--font-medium);
+}
+
+.originalPrice {
+  font-size: var(--text-lg);
+  color: var(--color-gray-400);
+  text-decoration: line-through;
+}
+
+.salePrice {
+  font-size: var(--text-lg);
+  font-weight: var(--font-medium);
+  color: var(--color-accent);
+}
+
+.description {
+  font-size: var(--text-sm);
+  color: var(--color-gray-600);
+  line-height: 1.6;
+  margin-bottom: var(--spacing-6);
+}
+
+/* Options */
+.optionGroup {
+  margin-bottom: var(--spacing-6);
+}
+
+.optionLabel {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  margin-bottom: var(--spacing-3);
+}
+
+.colorOptions {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.colorSwatch {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.colorSwatch:hover {
+  transform: scale(1.1);
+}
+
+.colorSwatchActive {
+  border-color: var(--color-black);
+}
+
+.sizeHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-3);
+}
+
+.sizeGuideLink {
+  font-size: var(--text-xs);
+  color: var(--color-gray-500);
+  text-decoration: underline;
+}
+
+.sizeOptions {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.sizeButton {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-sm);
+  border: 1px solid var(--color-gray-300);
+  border-radius: var(--radius-full);
+  background: var(--color-white);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.sizeButton:hover {
+  border-color: var(--color-black);
+}
+
+.sizeButtonActive {
+  background: var(--color-black);
+  color: var(--color-white);
+  border-color: var(--color-black);
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-8);
+}
+
+.addToCartBtn {
+  flex: 1;
+  padding: var(--spacing-4);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--color-black);
+  color: var(--color-white);
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.addToCartBtn:hover {
+  background: var(--color-gray-800);
+}
+
+.wishlistBtn {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-gray-300);
+  background: var(--color-white);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.wishlistBtn:hover {
+  border-color: var(--color-black);
+}
+
+/* Accordion */
+.accordionGroup {
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.accordion {
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.accordionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-4) 0;
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.accordionHeader::-webkit-details-marker {
+  display: none;
+}
+
+.accordionHeader svg {
+  transition: transform var(--transition-fast);
+}
+
+.accordion[open] .accordionHeader svg {
+  transform: rotate(180deg);
+}
+
+.accordionContent {
+  padding-bottom: var(--spacing-4);
+  font-size: var(--text-sm);
+  color: var(--color-gray-600);
+}
+
+.detailsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.detailRow dt {
+  color: var(--color-gray-500);
+}
+
+.detailRow dd {
+  text-align: right;
+}
+
+/* Share */
+.shareSection {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-6) 0;
+}
+
+.shareLabel {
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.05em;
+}
+
+.shareIcons {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.shareIcon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-sm);
+  background: var(--color-gray-100);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.shareIcon:hover {
+  background: var(--color-gray-200);
+}
+
+/* Reward Banner */
+.rewardBanner {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  background: var(--color-gray-50);
+  border-radius: var(--radius-md);
+  margin-top: var(--spacing-4);
+}
+
+.rewardIcon {
+  font-size: var(--text-2xl);
+}
+
+.rewardBanner strong {
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.05em;
+}
+
+.rewardBanner p {
+  font-size: var(--text-xs);
+  color: var(--color-gray-500);
+  margin: 0;
+}
+
+/* Related Products */
+.relatedSection {
+  margin-top: var(--spacing-16);
+  padding-top: var(--spacing-8);
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.relatedTitle {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-6);
+}
+
+.relatedGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-4);
+}
+
+.relatedCard {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+
+.relatedImage {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--color-gray-100);
+  margin-bottom: var(--spacing-2);
+  overflow: hidden;
+}
+
+.relatedImage img {
+  object-fit: cover;
+  transition: transform var(--transition-slow);
+}
+
+.relatedCard:hover .relatedImage img {
+  transform: scale(1.05);
+}
+
+.relatedBrand {
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  color: var(--color-gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.relatedName {
+  font-size: var(--text-xs);
+  color: var(--color-gray-900);
+  margin-bottom: var(--spacing-1);
+}
+
+.relatedPrice {
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .productLayout {
+    grid-template-columns: 1fr 350px;
+    gap: var(--spacing-8);
+  }
+  
+  .relatedGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .productLayout {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-6);
+  }
+  
+  .gallery {
+    flex-direction: column-reverse;
+  }
+  
+  .thumbnails {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  
+  .thumbnail {
+    width: 60px;
+    height: 80px;
+  }
+  
+  .relatedGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
