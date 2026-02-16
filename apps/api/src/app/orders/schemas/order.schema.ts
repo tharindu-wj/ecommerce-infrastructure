@@ -33,8 +33,14 @@ export type OrderDocument = HydratedDocument<Order>;
 
 @Schema({ timestamps: true })
 export class Order {
-    @Prop({ type: Types.ObjectId, ref: 'User', required: true })
-    userId!: Types.ObjectId;
+    @Prop({ type: Types.ObjectId, ref: 'User', required: false })
+    userId?: Types.ObjectId;
+
+    @Prop()
+    email?: string;
+
+    @Prop()
+    phone?: string;
 
     @Prop({ type: [OrderItemSchema], required: true })
     items!: OrderItem[];

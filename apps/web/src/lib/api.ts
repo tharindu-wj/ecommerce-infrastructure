@@ -226,6 +226,18 @@ export const paymentsApi = {
       body: JSON.stringify({ orderId }),
     });
   },
+
+  async guestCheckout(data: {
+    items: { productId: string; quantity: number; price: number }[];
+    email: string;
+    phone?: string;
+    shippingAddress: Record<string, string>;
+  }): Promise<{ clientSecret: string; orderId: string }> {
+    return apiRequest<{ clientSecret: string; orderId: string }>('/payments/guest-checkout', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
 };
 
 // Health API

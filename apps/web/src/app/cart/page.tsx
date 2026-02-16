@@ -2,15 +2,15 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import styles from './page.module.css';
 import { useCart } from '../../context/CartContext';
 
 const FREE_SHIPPING_THRESHOLD = 150;
 
 export default function CartPage() {
+  const router = useRouter();
   const { items, updateQuantity, removeItem, clearCart, itemCount, subtotal, loading } = useCart();
-  const [checkingOut, setCheckingOut] = useState(false);
 
   const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 15;
   const tax = subtotal * 0.1;
@@ -18,13 +18,8 @@ export default function CartPage() {
   const shippingProgress = Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
   const amountToFreeShipping = Math.max(FREE_SHIPPING_THRESHOLD - subtotal, 0);
 
-  const handleCheckout = async () => {
-    setCheckingOut(true);
-    // TODO: integrate with payment provider
-    setTimeout(() => {
-      alert('Checkout coming soon! This is a demo.');
-      setCheckingOut(false);
-    }, 1000);
+  const handleCheckout = () => {
+    router.push('/checkout');
   };
 
   if (loading) {
@@ -202,9 +197,8 @@ export default function CartPage() {
               <button
                 className={styles.checkoutBtn}
                 onClick={handleCheckout}
-                disabled={checkingOut}
               >
-                {checkingOut ? 'PROCESSING...' : 'PROCEED TO CHECKOUT'}
+                PROCEED TO CHECKOUT
               </button>
 
               {/* Trust badges */}

@@ -10,6 +10,19 @@ export interface CreateOrderDto {
     notes?: string;
 }
 
+export interface GuestCheckoutItemDto {
+    productId: string;
+    quantity: number;
+    price: number;
+}
+
+export interface GuestCheckoutDto {
+    items: GuestCheckoutItemDto[];
+    email: string;
+    phone?: string;
+    shippingAddress: Record<string, string>;
+}
+
 @Injectable()
 export class OrdersService {
     constructor(
@@ -60,6 +73,43 @@ export class OrdersService {
         await this.cartService.clearCart(userId);
 
         return savedOrder;
+    }
+
+    async createGuestOrder(dto: GuestCheckoutDto): Promise<Order> {
+        if (!dto.items || dto.items.length === 0) {
+            throw new Error('Cart is empty');
+        }
+
+        const items: OrderItem[] = [];
+        let subtotal = 0;
+
+        for (const cartItem of dto.items) {
+            const product = await this.productsService.findOne(cartItem.productId);
+            items.push({
+                productId: new Types.ObjectId(cartItem.productId),
+                name: product.name,
+                quantity: cartItem.quantity,
+                price: product.price, // Use server-side price for security
+            } as OrderItem);
+            subtotal += product.price * cartItem.quantity;
+        }
+
+        const shipping = subtotal >= 150 ? 0 : 15;
+        const tax = Math.round(subtotal * 0.1 * 100) / 100;
+        const total = Math.round((subtotal + shipping + tax) * 100) / 100;
+
+        const order = new this.orderModel({
+            items,
+            subtotal,
+            tax,
+            total,
+            status: OrderStatus.PENDING,
+            shippingAddress: dto.shippingAddress,
+            email: dto.email,
+            phone: dto.phone,
+        });
+
+        return order.save();
     }
 
     async findAll(userId: string): Promise<Order[]> {

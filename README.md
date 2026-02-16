@@ -1,109 +1,251 @@
-# EcommerceInfra
+# HEAVENLY — Fashion E-Commerce Platform
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+A full-stack e-commerce platform for a premium Australian fashion brand, built with an Nx monorepo architecture.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+## Tech Stack
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/nx-api/js?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+| Layer           | Technology                            |
+| --------------- | ------------------------------------- |
+| **Frontend**    | Next.js 16, React 19, Stripe Elements |
+| **Backend**     | NestJS 11, Mongoose ODM               |
+| **Database**    | MongoDB                               |
+| **Payments**    | Stripe (PaymentElement + Webhooks)    |
+| **Cloud**       | AWS CDK (S3, SQS, Secrets Manager)    |
+| **Local Cloud** | LocalStack                            |
+| **Monorepo**    | Nx 22                                 |
 
-## Generate a library
-
-```sh
-npx nx g @nx/js:lib packages/pkg1 --publishable --importPath=@my-org/pkg1
-```
-
-## Run tasks
-
-To build the library use:
-
-```sh
-npx nx build pkg1
-```
-
-To run any task with Nx use:
-
-```sh
-npx nx <target> <project-name>
-```
-
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
-
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Versioning and releasing
-
-To version and release the library use
+## Project Structure
 
 ```
-npx nx release
+ecommerce-infra/
+├── apps/
+│   ├── api/          # NestJS REST API (port 3000)
+│   ├── web/          # Next.js storefront (port 3001)
+│   ├── worker/       # SQS consumer for async tasks
+│   └── infra/        # AWS CDK infrastructure stacks
+├── libs/
+│   ├── shared/       # Config module, validation schemas
+│   └── contracts/    # Shared TypeScript interfaces
+├── scripts/
+│   └── seed-local.js # Database seeder with sample products
+└── docker-compose.yml
 ```
 
-Pass `--dry-run` to see what would happen without actually releasing the library.
+### Backend Modules (`apps/api`)
 
-[Learn more about Nx release &raquo;](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+| Module           | Purpose                                 |
+| ---------------- | --------------------------------------- |
+| `AuthModule`     | JWT authentication, registration, login |
+| `CatalogModule`  | Products & categories CRUD              |
+| `CartModule`     | Server-side shopping cart               |
+| `OrdersModule`   | Order creation (auth + guest)           |
+| `PaymentsModule` | Stripe PaymentIntents + webhooks        |
+| `EventsModule`   | SQS event publisher                     |
+| `HealthModule`   | Health check endpoint                   |
 
-## Keep TypeScript project references up to date
+### Frontend Pages (`apps/web`)
 
-Nx automatically updates TypeScript [project references](https://www.typescriptlang.org/docs/handbook/project-references.html) in `tsconfig.json` files to ensure they remain accurate based on your project dependencies (`import` or `require` statements). This sync is automatically done when running tasks such as `build` or `typecheck`, which require updated references to function correctly.
+| Route                    | Page                                              |
+| ------------------------ | ------------------------------------------------- |
+| `/`                      | Homepage with featured products                   |
+| `/[category]`            | Category listing with filters                     |
+| `/products/[slug]`       | Product detail (images, sizes, add to cart)       |
+| `/cart`                  | Shopping bag with order summary                   |
+| `/checkout`              | Multi-step checkout (Shipping → Payment → Review) |
+| `/checkout/confirmation` | Order confirmation with delivery timeline         |
+| `/login`                 | Authentication page                               |
 
-To manually trigger the process to sync the project graph dependencies information to the TypeScript project references, run the following command:
+---
 
-```sh
-npx nx sync
+## Getting Started
+
+### Prerequisites
+
+- **Node.js** ≥ 20
+- **Docker** (for MongoDB and LocalStack)
+- **Stripe account** ([dashboard.stripe.com](https://dashboard.stripe.com)) for test API keys
+
+### 1. Install Dependencies
+
+```bash
+npm install
 ```
 
-You can enforce that the TypeScript project references are always in the correct state when running in CI by adding a step to your CI job configuration that runs the following command:
+### 2. Start Infrastructure
 
-```sh
-npx nx sync:check
+```bash
+docker compose up -d
 ```
 
-[Learn more about nx sync](https://nx.dev/reference/nx-commands#sync)
+This starts:
 
-## Set up CI!
+- **MongoDB** on `localhost:27017`
+- **LocalStack** on `localhost:4566` (S3, SQS, Secrets Manager)
 
-### Step 1
+### 3. Configure Environment
 
-To connect to Nx Cloud, run the following command:
+Copy and edit the environment file:
 
-```sh
-npx nx connect
+```bash
+cp .env .env.local
 ```
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+Edit `.env.local` with your values:
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```env
+# MongoDB
+MONGODB_URI=mongodb://localhost:27017/ecom
 
-### Step 2
+# Auth
+AUTH_SECRET=<at-least-32-characters-secret>
 
-Use the following command to configure a CI workflow for your workspace:
+# AWS / LocalStack
+AWS_REGION=us-east-1
+AWS_ENDPOINT_URL=http://localhost:4566
+SQS_QUEUE_URL=http://localhost:4566/000000000000/ecom-events
+S3_BUCKET_NAME=ecom-assets
 
-```sh
-npx nx g ci-workflow
+# Stripe
+STRIPE_SECRET_KEY=sk_test_your_key_here
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_your_key_here
+STRIPE_WEBHOOK_SECRET=whsec_your_webhook_secret
+
+# Frontend
+APP_ORIGIN=http://localhost:3001
+API_BASE_URL=http://localhost:3000/api
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### 4. Seed the Database
 
-## Install Nx Console
+```bash
+node scripts/seed-local.js
+```
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+This creates sample categories and products with images.
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### 5. Build & Run the Backend
 
-## Useful links
+```bash
+npx nx build api
+node dist/apps/api/main.js
+```
 
-Learn more:
+API runs at `http://localhost:3000/api`
 
-- [Learn more about this workspace setup](https://nx.dev/nx-api/js?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+### 6. Run the Frontend
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```bash
+npx nx run web:dev --port 3001
+```
+
+Storefront runs at `http://localhost:3001`
+
+---
+
+## API Endpoints
+
+### Public
+
+| Method | Endpoint                       | Description                                           |
+| ------ | ------------------------------ | ----------------------------------------------------- |
+| `GET`  | `/api/health`                  | Health check                                          |
+| `GET`  | `/api/products`                | List products (with pagination & filters)             |
+| `GET`  | `/api/products/:id`            | Get product by ID                                     |
+| `GET`  | `/api/products/slug/:slug`     | Get product by slug                                   |
+| `GET`  | `/api/categories`              | List categories                                       |
+| `POST` | `/api/auth/register`           | Register new user                                     |
+| `POST` | `/api/auth/login`              | Login (returns JWT)                                   |
+| `POST` | `/api/payments/guest-checkout` | Guest checkout (creates order + Stripe PaymentIntent) |
+| `POST` | `/api/payments/webhook`        | Stripe webhook handler                                |
+
+### Authenticated (JWT required)
+
+| Method   | Endpoint                      | Description                           |
+| -------- | ----------------------------- | ------------------------------------- |
+| `GET`    | `/api/cart`                   | Get user's cart                       |
+| `POST`   | `/api/cart/items`             | Add item to cart                      |
+| `PUT`    | `/api/cart/items/:productId`  | Update cart item quantity             |
+| `DELETE` | `/api/cart/items/:productId`  | Remove item from cart                 |
+| `POST`   | `/api/orders`                 | Create order from cart                |
+| `GET`    | `/api/orders`                 | List user's orders                    |
+| `GET`    | `/api/orders/:id`             | Get order by ID                       |
+| `POST`   | `/api/payments/create-intent` | Create Stripe PaymentIntent for order |
+
+---
+
+## Checkout Flow
+
+The checkout supports **guest checkout** (no login required):
+
+1. **Cart** — Items stored in `localStorage`; enriched with product data on load
+2. **Shipping** — Address form with validation
+3. **Payment** — Stripe `PaymentElement` (supports cards, bank transfers, etc.)
+4. **Review** — Order summary before payment confirmation
+5. **Confirmation** — Order number and delivery timeline
+
+### Stripe Test Cards
+
+| Card Number           | Scenario                 |
+| --------------------- | ------------------------ |
+| `4242 4242 4242 4242` | Successful payment       |
+| `4000 0000 0000 3220` | 3D Secure authentication |
+| `4000 0000 0000 9995` | Declined payment         |
+
+Use any future expiry date and any 3-digit CVC.
+
+---
+
+## Development Commands
+
+```bash
+# Build
+npx nx build api              # Build backend
+npx nx build web              # Build frontend
+npx nx run-many -t build      # Build all projects
+
+# Dev servers
+npx nx run web:dev --port 3001        # Frontend dev server
+node dist/apps/api/main.js            # Backend (build first)
+
+# Lint & Format
+npx nx run-many -t lint        # Lint all
+npx prettier --write .         # Format all
+
+# Testing
+npx nx test api                # Backend unit tests
+npx nx test web                # Frontend tests
+
+# Infrastructure
+npx nx run infra:deploy        # Deploy CDK stacks to LocalStack
+npx nx run infra:destroy       # Tear down CDK stacks
+
+# Database
+node scripts/seed-local.js     # Seed products & categories
+```
+
+---
+
+## Architecture
+
+```
+┌─────────────┐    ┌─────────────┐    ┌─────────────┐
+│   Next.js   │───▶│   NestJS    │───▶│   MongoDB   │
+│  Storefront │    │     API     │    │             │
+└─────────────┘    └──────┬──────┘    └─────────────┘
+                          │
+                    ┌─────┴─────┐
+                    │           │
+              ┌─────▼─────┐ ┌──▼──────────┐
+              │   Stripe  │ │  SQS Queue  │
+              │ Payments  │ │  (Events)   │
+              └───────────┘ └──────┬──────┘
+                                   │
+                            ┌──────▼──────┐
+                            │   Worker    │
+                            │ (Inventory) │
+                            └─────────────┘
+```
+
+## License
+
+MIT
